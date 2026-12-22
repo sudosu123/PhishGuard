@@ -1,0 +1,10 @@
+.git
+.venv
+env
+__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.env
+phishguard.db
+tests

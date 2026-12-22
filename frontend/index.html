@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PhishGuard - AI-powered phishing detection and awareness chatbot. Paste suspicious messages or links for a safety analysis.">
+  <title>PhishGuard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="m9 12 2 2 4-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="brand-name">PhishGuard</span>
+        </div>
+        <button class="icon-btn sidebar-close-mobile" id="sidebarCloseBtn" aria-label="Close menu" title="Close menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M6 6l12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </div>
+
+      <button class="new-chat-btn" id="newChatBtn" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>New chat</span>
+      </button>
+
+      <div class="sidebar-section">
+        <p class="sidebar-label">Conversations</p>
+        <div class="chat-list" id="chatList"></div>
+      </div>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="sidebar-footer">
+        <div class="status-pill" id="statusPill" title="Backend connection status">
+          <span class="status-dot" id="statusDot"></span>
+          <span class="status-text" id="statusText">Checking connection...</span>
+        </div>
+        <p class="sidebar-note">AI-powered phishing awareness</p>
+      </div>
+    </aside>
+
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <!-- Main chat area -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" title="Open menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+          </button>
+          <div class="topbar-title-wrap">
+            <div class="topbar-title-row">
+              <h1 class="topbar-title">PhishGuard</h1>
+              <span class="topbar-badge">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="m9 12 2 2 4-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Security Assistant
+              </span>
+            </div>
+            <p class="topbar-subtitle">AI-powered phishing detection &amp; awareness</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="provider-switch" id="providerSwitch" role="group" aria-label="AI provider">
+            <button type="button" class="provider-btn active" data-provider="auto" title="Auto: use FreeAI first, then Gemini fallback">Auto</button>
+            <button type="button" class="provider-btn" data-provider="freeai" title="Use FreeAI only">FreeAI</button>
+            <button type="button" class="provider-btn" data-provider="gemini" title="Use Gemini only">Gemini</button>
+          </div>
+          <button class="ghost-btn" id="clearChatBtn" type="button" title="Clear the current conversation">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <path d="M3 6h18M8 6V4h8v2M7 6l1 13h8l1-13"/>
+            </svg>
+            <span>Clear chat</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Messages -->
+      <main class="chat-area" id="chatArea" aria-live="polite" aria-label="Conversation">
+        <div class="messages" id="messages">
+
+          <!-- Welcome screen (hidden once conversation starts) -->
+          <div class="welcome" id="welcomeScreen">
+            <div class="welcome-icon" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="m9 12 2 2 4-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <p class="welcome-greeting">Stay safe online</p>
+            <h2 class="welcome-heading">Spot phishing before it tricks you</h2>
+            <p class="welcome-sub">Paste a suspicious email, SMS, DM, or link. PhishGuard will analyze the risk, explain warning signs, and suggest safe next steps.</p>
+
+            <div class="suggestions" id="suggestions">
+              <button class="suggestion-card" type="button" data-prompt="Is this message phishing? Analyze it: 'URGENT: Your bank account will be blocked in 10 minutes. Click http://bit.ly/verify-now to confirm your identity.'">
+                <span class="suggestion-icon" aria-hidden="true">🏦</span>
+                <span class="suggestion-text">
+                  <span class="suggestion-title">Suspicious bank SMS</span>
+                  <span class="suggestion-desc">Urgent account-block message with a link</span>
+                </span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="Check this email for phishing: 'Subject: Delivery failed. We could not deliver your package. Pay a redelivery fee here: https://delivery-update.example.com/login'">
+                <span class="suggestion-icon" aria-hidden="true">📦</span>
+                <span class="suggestion-text">
+                  <span class="suggestion-title">Fake delivery email</span>
+                  <span class="suggestion-desc">Delivery problem asking for payment/login</span>
+                </span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="Analyze this message: 'Hi, this is IT support. Your password expires today. Reply with your current password and OTP so we can keep your account active.'">
+                <span class="suggestion-icon" aria-hidden="true">🔐</span>
+                <span class="suggestion-text">
+                  <span class="suggestion-title">Account reset scam</span>
+                  <span class="suggestion-desc">Password/OTP request from &quot;support&quot;</span>
+                </span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="Is this link safe? https://micros0ft-secure-login.example.co/signin (I got it in an unexpected email asking me to log in)">
+                <span class="suggestion-icon" aria-hidden="true">🔗</span>
+                <span class="suggestion-text">
+                  <span class="suggestion-title">Check a suspicious link</span>
+                  <span class="suggestion-desc">Look for domain and URL red flags</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Messages are appended here by JS -->
+        </div>
+      </main>
+
+      <!-- Composer -->
+      <footer class="composer-area">
+        <div class="composer-wrap">
+          <form class="composer" id="chatForm" novalidate>
+            <div class="composer-input-wrap">
+              <textarea
+                id="messageInput"
+                class="composer-input"
+                rows="1"
+                placeholder="Paste a suspicious message or link..."
+                aria-label="Message"
+                maxlength="4000"
+                required
+              ></textarea>
+              <button type="submit" class="send-btn" id="sendBtn" aria-label="Send message" title="Send message" disabled>
+                <svg class="send-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M7 11L12 6L17 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M12 7V18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <svg class="stop-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>
+                </svg>
+              </button>
+            </div>
+            <div class="composer-meta">
+              <p class="composer-hint">
+                <kbd>Enter</kbd> to send <span class="hint-sep">·</span> <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line
+              </p>
+              <p class="char-count" id="charCount"><span id="charCountNum">0</span> / 4000</p>
+            </div>
+          </form>
+          <p class="disclaimer">PhishGuard can make mistakes. Do not share passwords, OTPs, or PINs. Verify suspicious messages through official channels.</p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Libraries for Markdown rendering + sanitization + math (local vendoring not needed for this small project) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
